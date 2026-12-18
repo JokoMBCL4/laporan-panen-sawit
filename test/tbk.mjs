@@ -1,0 +1,12 @@
+const B="http://localhost:8799";let ck="";
+const J=async(m,p,b)=>{const r=await fetch(B+p,{method:m,headers:{"content-type":"application/json",cookie:ck},body:b?JSON.stringify(b):undefined});const sc=r.headers.get("set-cookie");if(sc)ck=sc.split(";")[0];let j;try{j=await r.json()}catch{j=null}return {s:r.status,j}};
+const ok=(n,c,x)=>console.log((c?"PASS ":"FAIL ")+n+(c?"":" -> "+JSON.stringify(x)));
+await J("POST","/api/login",{pin:"123456"});let r=await J("GET","/api/data");const tok=r.j.setting.token,saldo=r.j.saldo;
+const sv=ck;ck="";
+r=await J("GET","/api/lapor/"+tok+"/buku");ok("buku pengelola ok",r.j.ok&&Array.isArray(r.j.panen)&&Array.isArray(r.j.kas),r);
+ok("saldo buku = saldo pemilik",r.j.saldo===saldo,[r.j.saldo,saldo]);
+const hit=r.j.panen.reduce((a,p)=>a+p.bersih,0)+r.j.kas.filter(k=>!k.batal).reduce((a,k)=>a+(k.arah==="masuk"?k.jumlah:-k.jumlah),0);ok("jumlah baris = saldo",hit===r.j.saldo,[hit,r.j.saldo]);
+ok("ada baris kas batal ikut (untuk transparansi)",r.j.kas.some(k=>k.batal),r.j.kas.length);
+r=await J("GET","/api/lapor/"+"0".repeat(32)+"/buku");ok("token salah ditolak",r.s===403,r);
+r=await J("POST","/api/lapor/"+tok+"/buku",{});ok("POST ditolak",r.s>=400,r.s);
+r=await J("GET","/demo/api/lapor/buku");ok("demo buku",r.j.ok&&r.j.panen.length===7&&r.j.kas.length>0,r.s);

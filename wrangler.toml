@@ -1,0 +1,13 @@
+# Konfigurasi Cloudflare Worker. Ganti nilai GANTI_DENGAN_... dengan milik Anda.
+name = "laporan-panen"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kebun-panen"
+database_id = "GANTI_DENGAN_ID_D1_ANDA"
+
+# Kode setup (SETUP_CODE) TIDAK ditulis di sini.
+# Pasang sebagai secret:  npx wrangler secret put SETUP_CODE
+# Untuk uji lokal, isi file .dev.vars (lihat .dev.vars.example).

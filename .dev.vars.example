@@ -1,0 +1,2 @@
+# Salin file ini menjadi .dev.vars untuk uji lokal. Jangan unggah .dev.vars.
+SETUP_CODE=GANTI_DENGAN_KODE_SETUP_ANDA

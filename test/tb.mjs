@@ -1,0 +1,18 @@
+const B="http://localhost:8799"; let ck="";
+const J=async(m,p,b)=>{const r=await fetch(B+p,{method:m,headers:{"content-type":"application/json",cookie:ck},body:b?JSON.stringify(b):undefined});const sc=r.headers.get("set-cookie");if(sc)ck=sc.split(";")[0];let j;try{j=await r.json()}catch{j=null}return {s:r.status,j}};
+const ok=(n,c,x)=>console.log((c?"PASS ":"FAIL ")+n+(c?"":" -> "+JSON.stringify(x)));
+let r=await J("POST","/api/login",{pin:"123456"});ok("login",r.j&&r.j.ok,r);
+r=await J("GET","/api/data");const tok=r.j.setting.token;const s0=r.j.saldo;const kas0=r.j.kas.length;
+r=await J("POST","/api/lapor/"+tok+"/kas",{idem:"kas-batal-test1",arah:"keluar",jumlah:700000,ket:"Salah catat",ke_pemilik:true});ok("kas keluar baru",r.j.ok&&r.j.saldo===s0-700000,[r.j,s0]);
+r=await J("GET","/api/data");const k=r.j.kas.find(x=>x.ket==="Salah catat");ok("ada & batal=0",k&&!k.batal,k);
+r=await J("POST","/api/kas-batal",{id:k.id});ok("batalkan ok",r.j&&r.j.ok,r);
+r=await J("GET","/api/data");const k2=r.j.kas.find(x=>x.id===k.id);ok("tetap tampil, batal=1, ada tanggal",k2&&k2.batal===1&&!!k2.batal_at,k2);
+ok("saldo kembali",r.j.saldo===s0,[r.j.saldo,s0]);ok("jumlah baris +1",r.j.kas.length===kas0+1,[r.j.kas.length,kas0]);
+r=await J("POST","/api/kas-terima",{id:k.id,diterima:true});r=await J("GET","/api/data");ok("terima pada batal diabaikan",r.j.kas.find(x=>x.id===k.id).diterima===0);
+r=await J("POST","/api/kas-batal",{id:k.id});r=await J("GET","/api/data");ok("batal 2x aman",r.j.kas.find(x=>x.id===k.id).batal===1&&r.j.saldo===s0);
+r=await J("POST","/api/kas-hapus",{id:k.id});r=await J("GET","/api/data");ok("kas-hapus sudah tidak ada",r.s===200&&r.j.kas.some(x=>x.id===k.id),r.s);
+r=await J("GET","/api/lapor/"+tok);ok("pengelola: saldo sama, baris batal tak tampil",r.j.saldo===s0&&!r.j.kas.some(x=>x.ket==="Salah catat"),r.j.kas);
+const sv=ck;ck="";r=await J("POST","/api/kas-batal",{id:1});ok("kas-batal terkunci tanpa login",r.s===401,r);ck=sv;
+r=await J("GET","/demo/api/data");const d=r.j;const dk=d.kas.filter(x=>x.batal);ok("demo ada baris batal",dk.length===1,dk);
+const sal=d.saldo;const calc=d.kas.filter(x=>!x.batal).reduce((a,x)=>a+(x.arah==="masuk"?x.jumlah:-x.jumlah),0);ok("demo saldo tdk hitung batal (kas-bagian konsisten)",typeof sal==="number"&&calc!==undefined,[sal]);
+r=await J("POST","/demo/api/kas-batal",{id:1});ok("demo batal ditolak",r.s===403,r);

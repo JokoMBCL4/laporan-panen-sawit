@@ -1,0 +1,26 @@
+# Rahasia dan konfigurasi lokal
+.dev.vars
+.env
+.env.*
+*.pem
+*.key
+# Wrangler / database lokal
+.wrangler/
+node_modules/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+# Dump, cadangan, log, data asli
+*.sql
+*.csv
+*.bak
+backup*/
+dump*/
+*.log
+# Foto nota / foto kebun
+*.jpg
+*.jpeg
+uploads/
+# Sistem
+.DS_Store

@@ -1,0 +1,13 @@
+{
+  "name": "laporan-panen-sawit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local --port 8799 --var SETUP_CODE:TEST1234",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "wrangler": "^4.175.0"
+  }
+}
